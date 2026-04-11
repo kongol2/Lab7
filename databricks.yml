@@ -142,10 +142,11 @@ resources:
       dataset_catalog: ${var.catalog}
       dataset_schema: ${var.gold_schema}
       permissions:
-        - level: CAN_VIEW
+        - level: CAN_READ
           group_name: "users"
 
   # ── Orchestration Job ─────────────────────────────────────
+  # Full chain: silver pipeline → gold pipeline → security views
   jobs:
     weather_etl_orchestration:
       name: "[${bundle.target} yuriy.verbitskyi] weather_etl_orchestration"
