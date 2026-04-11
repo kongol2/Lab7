@@ -1,3 +1,14 @@
+"""
+Apply Row-Level and Column-Level Security views.
+
+Receives catalog and gold_schema as CLI arguments from the DAB job,
+so the same script works for every target (dev / test).
+
+Usage inside DAB:
+  spark_python_task:
+    python_file: ./apply_security.py
+    parameters: ["${var.catalog}", "${var.gold_schema}"]
+"""
 import sys
 from pyspark.sql import SparkSession
 
@@ -11,7 +22,7 @@ print(f"Applying security views to {fq}")
 
 # ── Row-Level Security ──────────────────────────────────────
 spark.sql(f"""
-CREATE OR REPLACE FUNCTION {fq}.weather_policy(is_hazardous BOOLEAN)
+CREATE OR REPLACE FUNCTION {fq}.weather_policy_cicd(is_hazardous BOOLEAN)
 RETURN
   is_account_group_member('admins')
   OR current_user() = 'yuriy.verbitskyi@softserve.academy'
@@ -20,14 +31,14 @@ RETURN
 """)
 
 spark.sql(f"""
-CREATE OR REPLACE VIEW {fq}.v_dim_weather_codes_secure AS
-SELECT * FROM {fq}.dim_weather_codes_gold
-WHERE {fq}.weather_policy(is_hazardous)
+CREATE OR REPLACE VIEW {fq}.v_dim_weather_codes_secure_cicd AS
+SELECT * FROM {fq}.dim_weather_codes_gold_cicd
+WHERE {fq}.weather_policy_cicd(is_hazardous)
 """)
 
 # ── Column-Level Security ───────────────────────────────────
 spark.sql(f"""
-CREATE OR REPLACE VIEW {fq}.v_fact_weather_secure AS
+CREATE OR REPLACE VIEW {fq}.v_fact_weather_secure_cicd AS
 SELECT
     date_key,
     weather_code_key,
@@ -40,7 +51,7 @@ SELECT
     temp_min,
     temp_mean,
     precipitation_mm
-FROM {fq}.fact_weather_daily
+FROM {fq}.fact_weather_daily_cicd
 """)
 
 print(f"Security views applied successfully to {fq}")

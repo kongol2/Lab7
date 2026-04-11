@@ -2,12 +2,12 @@ import dlt
 from pyspark.sql import functions as F
 
 
-@dlt.table(name="weather_analytics_dlt", comment="Silver table")
+@dlt.table(name="weather_silver_cicd", comment="Silver table")
 @dlt.expect_or_drop("valid_date", "date IS NOT NULL")
 @dlt.expect("valid_precipitation", "precipitation >= 0")
 @dlt.expect("valid_temperature", "temp_max >= temp_min")
 def weather_silver():
-    df = dlt.read("weather_analytics_delta_dlt")
+    df = dlt.read("weather_bronze_cicd")
     return (
         df
         .withColumn("date", F.to_date("date"))

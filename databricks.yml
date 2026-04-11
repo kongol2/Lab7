@@ -19,10 +19,10 @@ variables:
     default: "verbytskyi_gold"
   raw_path:
     description: "Volume path to raw weather JSON files"
-    default: "/Volumes/dbr_dev/verbytskyi_raw/raw_volume/weather/"
+    default: "/Volumes/dbr_dev/verbytskyi_raw/raw_volume/"
   silver_table:
     description: "Fully qualified silver table read by gold notebooks"
-    default: "dbr_dev.verbytskyi_silver.weather_analytics_dlt"
+    default: "dbr_dev.verbytskyi_silver.weather_silver_cicd"
   notification_email:
     description: "Email for pipeline failure alerts"
     default: "yuriy.verbitskyi@gmail.com"
@@ -47,8 +47,8 @@ targets:
       raw_schema: "verbytskyi_raw"
       silver_schema: "verbytskyi_silver"
       gold_schema: "verbytskyi_gold"
-      raw_path: "/Volumes/dbr_dev/verbytskyi_raw/raw_volume/weather/"
-      silver_table: "dbr_dev.verbytskyi_silver.weather_analytics_dlt"
+      raw_path: "/Volumes/dbr_dev/verbytskyi_raw/raw_volume/"
+      silver_table: "dbr_dev.verbytskyi_silver.weather_silver_cicd"
 
   # Test target — same catalog (dbr_dev), isolated by _test schema suffix.
   # Raw schema is shared (read-only source data, no duplication needed).
@@ -61,8 +61,8 @@ targets:
       raw_schema: "verbytskyi_raw"
       silver_schema: "verbytskyi_silver_test"
       gold_schema: "verbytskyi_gold_test"
-      raw_path: "/Volumes/dbr_dev/verbytskyi_raw/raw_volume/weather/"
-      silver_table: "dbr_dev.verbytskyi_silver_test.weather_analytics_dlt"
+      raw_path: "/Volumes/dbr_dev/verbytskyi_raw/raw_volume/"
+      silver_table: "dbr_dev.verbytskyi_silver_test.weather_silver_cicd"
 
 # Prevent dashboard JSON from syncing as a loose file
 sync:

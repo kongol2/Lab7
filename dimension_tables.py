@@ -4,7 +4,7 @@ from pyspark.sql.functions import col, month, year, date_format, quarter, dayofw
 silver_table = spark.conf.get("silver_path")
 
 
-@dlt.table(name="dim_date_gold")
+@dlt.table(name="dim_date_gold_cicd")
 def dim_date_gold():
     return (
         spark.read.table(silver_table)
@@ -19,7 +19,7 @@ def dim_date_gold():
 
 
 @dlt.table(
-    name="dim_weather_codes_gold",
+    name="dim_weather_codes_gold_cicd",
     table_properties={"quality": "gold"}
 )
 @dlt.expect("valid_code", "weather_code_key IS NOT NULL")

@@ -2,10 +2,10 @@ import dlt
 from pyspark.sql.functions import avg, sum, count, round
 
 
-@dlt.table(name="agg_weather_monthly")
+@dlt.table(name="agg_weather_monthly_cicd")
 def agg_weather_monthly():
-    fact = dlt.read("fact_weather_daily")
-    dates = dlt.read("dim_date_gold")
+    fact = dlt.read("fact_weather_daily_cicd")
+    dates = dlt.read("dim_date_gold_cicd")
 
     return (
         fact.join(dates, "date_key")
@@ -19,10 +19,10 @@ def agg_weather_monthly():
     )
 
 
-@dlt.table(name="agg_weather_hazards")
+@dlt.table(name="agg_weather_hazards_cicd")
 def agg_weather_hazards():
-    fact = dlt.read("fact_weather_daily")
-    codes = dlt.read("dim_weather_codes_gold")
+    fact = dlt.read("fact_weather_daily_cicd")
+    codes = dlt.read("dim_weather_codes_gold_cicd")
 
     return (
         fact.join(codes, "weather_code_key")

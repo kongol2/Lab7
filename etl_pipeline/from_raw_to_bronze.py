@@ -17,7 +17,7 @@ weather_schema = StructType([
     ]))
 ])
 
-@dlt.table(name="weather_analytics_delta_dlt", comment="Bronze table")
+@dlt.table(name="weather_bronze_cicd", comment="Bronze table")
 def weather_bronze():
     return (
         spark.readStream.format("cloudFiles")

@@ -11,23 +11,23 @@
     },
     {
       "name": "934911b7",
-      "displayName": "v_dim_weather_codes_secure",
+      "displayName": "v_dim_weather_codes_secure_cicd",
       "queryLines": [
-        "SELECT * FROM dbr_dev.verbytskyi_gold.v_dim_weather_codes_secure"
+        "SELECT * FROM dbr_dev.verbytskyi_gold.v_dim_weather_codes_secure_cicd"
       ]
     },
     {
       "name": "a872da9d",
-      "displayName": "v_fact_weather_secure",
+      "displayName": "v_fact_weather_secure_cicd",
       "queryLines": [
-        "SELECT * FROM dbr_dev.verbytskyi_gold.v_fact_weather_secure"
+        "SELECT * FROM dbr_dev.verbytskyi_gold.v_fact_weather_secure_cicd"
       ]
     },
     {
       "name": "7520ae59",
-      "displayName": "agg_weather_monthly",
+      "displayName": "agg_weather_monthly_cicd",
       "queryLines": [
-        "SELECT * FROM dbr_dev.verbytskyi_gold.agg_weather_monthly"
+        "SELECT * FROM dbr_dev.verbytskyi_gold.agg_weather_monthly_cicd"
       ]
     }
   ],

@@ -4,7 +4,7 @@ from pyspark.sql.functions import col, round, count
 silver_table = spark.conf.get("silver_path")
 
 
-@dlt.table(name="data_arrival_check")
+@dlt.table(name="data_arrival_check_cicd")
 @dlt.expect_or_fail("source_not_empty", "row_count > 0")
 def data_arrival_check():
     return (
@@ -14,7 +14,7 @@ def data_arrival_check():
 
 
 @dlt.table(
-    name="fact_weather_daily",
+    name="fact_weather_daily_cicd",
     table_properties={
         "quality": "gold",
         "pipelines.autoOptimize.zOrderCols": "date_key"
