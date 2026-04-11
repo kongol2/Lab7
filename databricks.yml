@@ -1,0 +1,188 @@
+bundle:
+  name: lab7_weather_full_etl
+
+# ──────────────────────────────────────────────────────────────
+# Variables
+# ──────────────────────────────────────────────────────────────
+variables:
+  catalog:
+    description: "Unity Catalog for the target environment"
+    default: "dbr_dev"
+  raw_schema:
+    description: "Schema containing raw Volume"
+    default: "verbytskyi_raw"
+  silver_schema:
+    description: "Schema for bronze/silver DLT tables"
+    default: "verbytskyi_silver"
+  gold_schema:
+    description: "Schema for gold DLT tables"
+    default: "verbytskyi_gold"
+  raw_path:
+    description: "Volume path to raw weather JSON files"
+    default: "/Volumes/dbr_dev/verbytskyi_raw/raw_volume/weather/"
+  silver_table:
+    description: "Fully qualified silver table read by gold notebooks"
+    default: "dbr_dev.verbytskyi_silver.weather_analytics_dlt"
+  notification_email:
+    description: "Email for pipeline failure alerts"
+    default: "yuriy.verbitskyi@gmail.com"
+  collaborator_email:
+    description: "Collaborator granted CAN_RUN permissions"
+    default: "farynaarseniy2007@softserve.academy"
+  warehouse_id:
+    description: "SQL Warehouse ID for dashboard rendering"
+    default: "a1f04664c7fcffa4"
+
+# ──────────────────────────────────────────────────────────────
+# Targets
+# ──────────────────────────────────────────────────────────────
+targets:
+  dev:
+    default: true
+    mode: development
+    workspace:
+      host: https://adb-7405605185991044.4.azuredatabricks.net
+    variables:
+      catalog: "dbr_dev"
+      raw_schema: "verbytskyi_raw"
+      silver_schema: "verbytskyi_silver"
+      gold_schema: "verbytskyi_gold"
+      raw_path: "/Volumes/dbr_dev/verbytskyi_raw/raw_volume/weather/"
+      silver_table: "dbr_dev.verbytskyi_silver.weather_analytics_dlt"
+
+  # Test target — same catalog (dbr_dev), isolated by _test schema suffix.
+  # Raw schema is shared (read-only source data, no duplication needed).
+  # External storage: abfss://verbytskyicontainer@sadlsdev.dfs.core.windows.net/test/
+  test:
+    workspace:
+      host: https://adb-7405605185991044.4.azuredatabricks.net
+    variables:
+      catalog: "dbr_dev"
+      raw_schema: "verbytskyi_raw"
+      silver_schema: "verbytskyi_silver_test"
+      gold_schema: "verbytskyi_gold_test"
+      raw_path: "/Volumes/dbr_dev/verbytskyi_raw/raw_volume/weather/"
+      silver_table: "dbr_dev.verbytskyi_silver_test.weather_analytics_dlt"
+
+# Prevent dashboard JSON from syncing as a loose file
+sync:
+  exclude:
+    - "*.lvdash.json"
+
+# ──────────────────────────────────────────────────────────────
+# Resources
+# ──────────────────────────────────────────────────────────────
+resources:
+
+  # ── Pipeline 1: Raw → Bronze → Silver ─────────────────────
+  pipelines:
+    weather_silver_pipeline:
+      name: "[${bundle.target} yuriy.verbitskyi] weather_silver_etl"
+      target: ${var.silver_schema}
+      catalog: ${var.catalog}
+
+      configuration:
+        raw_path: ${var.raw_path}
+
+      libraries:
+        - file:
+            path: ./etl_pipeline/from_raw_to_bronze.py
+        - file:
+            path: ./etl_pipeline/from_bronze_to_silver.py
+
+      notifications:
+        - alerts:
+            - "on-update-failure"
+            - "on-update-fatal-failure"
+          email_recipients:
+            - ${var.notification_email}
+
+      permissions:
+        - level: CAN_VIEW
+          group_name: "users"
+        - level: CAN_RUN
+          user_name: ${var.collaborator_email}
+
+    # ── Pipeline 2: Silver → Gold ───────────────────────────
+    weather_gold_pipeline:
+      name: "[${bundle.target} yuriy.verbitskyi] weather_gold_etl"
+      target: ${var.gold_schema}
+      catalog: ${var.catalog}
+
+      configuration:
+        silver_path: ${var.silver_table}
+
+      libraries:
+        - file:
+            path: ./fact_tables.py
+        - file:
+            path: ./dimension_tables.py
+        - file:
+            path: ./aggregations.py
+
+      notifications:
+        - alerts:
+            - "on-update-failure"
+            - "on-update-fatal-failure"
+          email_recipients:
+            - ${var.notification_email}
+
+      permissions:
+        - level: CAN_VIEW
+          group_name: "users"
+        - level: CAN_RUN
+          user_name: ${var.collaborator_email}
+
+  # ── Dashboard-as-Code ─────────────────────────────────────
+  dashboards:
+    weather_analysis_dashboard:
+      display_name: "[${bundle.target}] Weather Analysis Dashboard"
+      file_path: ./lab6_weather_analysis_dashboard_verbytskyi.lvdash.json
+      warehouse_id: ${var.warehouse_id}
+      dataset_catalog: ${var.catalog}
+      dataset_schema: ${var.gold_schema}
+      permissions:
+        - level: CAN_VIEW
+          group_name: "users"
+
+  # ── Orchestration Job ─────────────────────────────────────
+  jobs:
+    weather_etl_orchestration:
+      name: "[${bundle.target} yuriy.verbitskyi] weather_etl_orchestration"
+
+      email_notifications:
+        on_failure:
+          - ${var.notification_email}
+
+      permissions:
+        - level: CAN_VIEW
+          group_name: "users"
+        - level: CAN_MANAGE_RUN
+          user_name: ${var.collaborator_email}
+
+      tasks:
+        - task_key: run_silver_pipeline
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.weather_silver_pipeline.id}
+
+        - task_key: run_gold_pipeline
+          depends_on:
+            - task_key: run_silver_pipeline
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.weather_gold_pipeline.id}
+
+        - task_key: apply_security
+          depends_on:
+            - task_key: run_gold_pipeline
+          spark_python_task:
+            python_file: ./apply_security.py
+            parameters:
+              - ${var.catalog}
+              - ${var.gold_schema}
+            source: WORKSPACE
+          environment_key: default
+
+      environments:
+        - environment_key: default
+          spec:
+            client: "1"

@@ -1,0 +1,288 @@
+{
+  "datasets": [
+    {
+      "name": "3bb40601",
+      "displayName": "Untitled dataset",
+      "queryLines": [
+        ""
+      ],
+      "catalog": "dbr_dev",
+      "schema": "verbytskyi_gold"
+    },
+    {
+      "name": "934911b7",
+      "displayName": "v_dim_weather_codes_secure",
+      "queryLines": [
+        "SELECT * FROM dbr_dev.verbytskyi_gold.v_dim_weather_codes_secure"
+      ]
+    },
+    {
+      "name": "a872da9d",
+      "displayName": "v_fact_weather_secure",
+      "queryLines": [
+        "SELECT * FROM dbr_dev.verbytskyi_gold.v_fact_weather_secure"
+      ]
+    },
+    {
+      "name": "7520ae59",
+      "displayName": "agg_weather_monthly",
+      "queryLines": [
+        "SELECT * FROM dbr_dev.verbytskyi_gold.agg_weather_monthly"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "1774610c",
+      "displayName": "Weather Category Distribution",
+      "layout": [
+        {
+          "widget": {
+            "name": "5f337e5b",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "934911b7",
+                  "fields": [
+                    {
+                      "name": "count(*)",
+                      "expression": "COUNT(`*`)"
+                    },
+                    {
+                      "name": "weather_category",
+                      "expression": "`weather_category`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "title": "Weather Category Distribution",
+                "showTitle": true
+              },
+              "widgetType": "pie",
+              "encodings": {
+                "angle": {
+                  "fieldName": "count(*)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Count"
+                },
+                "color": {
+                  "fieldName": "weather_category",
+                  "legend": {
+                    "position": "right"
+                  },
+                  "displayName": "Weather Category",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 8
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "accb3994",
+      "displayName": "Average Temperature Per Year",
+      "layout": [
+        {
+          "widget": {
+            "name": "76587807",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "7520ae59",
+                  "fields": [
+                    {
+                      "name": "year",
+                      "expression": "`year`"
+                    },
+                    {
+                      "name": "avg(avg_temp)",
+                      "expression": "AVG(`avg_temp`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "title": "Average Temperature Through Years",
+                "showTitle": true
+              },
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "year",
+                  "displayName": "Year",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "avg(avg_temp)",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 1
+                    },
+                    "abbreviation": "none"
+                  },
+                  "displayName": "Avg Temperature",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 8
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "7b23eefc",
+      "displayName": "Monthly Precipitation Trends",
+      "layout": [
+        {
+          "widget": {
+            "name": "521ab683",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "7520ae59",
+                  "fields": [
+                    {
+                      "name": "month_name",
+                      "expression": "`month_name`"
+                    },
+                    {
+                      "name": "year",
+                      "expression": "`year`"
+                    },
+                    {
+                      "name": "sum(total_precip)",
+                      "expression": "SUM(`total_precip`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "title": "Monthly Total Precipitation Over Years",
+                "showTitle": true
+              },
+              "mark": {
+                "layout": "stack"
+              },
+              "widgetType": "area",
+              "encodings": {
+                "x": {
+                  "fieldName": "year",
+                  "axis": {
+                    "hideTitle": true
+                  },
+                  "displayName": "Year",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(total_precip)",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 1
+                    },
+                    "abbreviation": "none"
+                  },
+                  "displayName": "Total Precipitation (mm)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "month_name",
+                  "legend": {
+                    "position": "bottom"
+                  },
+                  "displayName": "Month",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "August",
+                        "color": "#FF6600"
+                      },
+                      {
+                        "value": "September",
+                        "color": "#FFD700"
+                      },
+                      {
+                        "value": "March",
+                        "color": "#800080"
+                      },
+                      {
+                        "value": "November",
+                        "color": "#FF1493"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 6
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "applyModeEnabled": false
+  }
+}

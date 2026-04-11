@@ -1,0 +1,24 @@
+# Databricks CLI local state
+.databricks/
+
+# OS metadata
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Python bytecode
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+
+# IDE / editor files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Terraform state (managed by DAB locally)
+*.tfstate
+*.tfstate.backup
